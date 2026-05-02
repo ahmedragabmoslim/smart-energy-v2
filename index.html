@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SmartEnergy v2 - Login</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+  </head>
+  <body class="login-body">
+    <main class="login-container">
+      <section class="login-card">
+        <h1>SmartEnergy v2</h1>
+        <p class="muted-text">Industrial Energy Management Dashboard</p>
+        <form id="loginForm" class="login-form">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" required placeholder="operator" />
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" required placeholder="******" />
+          <button type="submit" class="btn-primary">Login</button>
+        </form>
+      </section>
+    </main>
+    <script>
+      const form = document.getElementById("loginForm");
+      form.addEventListener("submit", (event) => {
+        event.preventDefault();
+        const username = document.getElementById("username").value.trim();
+        if (!username) return;
+        localStorage.setItem("smartenergy_user", username);
+        window.location.href = "./dashboard.html";
+      });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,172 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>SmartEnergy v2 - Dashboard</title>
+    <link rel="stylesheet" href="./css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar">
+        <div>
+          <h2 class="logo">SmartEnergy v2</h2>
+          <nav id="sidebarNav" class="sidebar-nav">
+            <button data-page="overview" class="nav-link active">Overview</button>
+            <button data-page="machines" class="nav-link">Machines</button>
+            <button data-page="sensors" class="nav-link">Sensors</button>
+            <button data-page="readings" class="nav-link">Readings</button>
+            <button data-page="ai" class="nav-link">AI Anomalies</button>
+            <button data-page="alerts" class="nav-link">Alerts</button>
+            <button data-page="reports" class="nav-link">Reports</button>
+          </nav>
+        </div>
+        <div class="sidebar-bottom">
+          <span id="sidebarShiftBadge" class="badge">Shift</span>
+          <div id="sidebarClock" class="clock"></div>
+          <div id="currentUser" class="muted-text"></div>
+          <button id="logoutBtn" class="btn-danger">Logout</button>
+        </div>
+      </aside>
+      <div class="main-area">
+        <header class="topbar">
+          <h1 id="pageTitle">Overview</h1>
+          <div class="topbar-right">
+            <span id="topShiftBadge" class="badge">Shift</span>
+            <span id="topClock" class="clock"></span>
+            <button id="alertBell" class="icon-btn">
+              Alerts <span id="alertCountBadge" class="count-badge">0</span>
+            </button>
+          </div>
+        </header>
+        <main class="content">
+          <section id="page-overview" class="page active">
+            <div id="kpiCards" class="kpi-grid"></div>
+            <div class="panel-grid two-col">
+              <article class="panel"><canvas id="livePowerChart"></canvas></article>
+              <article class="panel"><canvas id="anomalyDonutChart"></canvas></article>
+            </div>
+            <div class="panel-grid two-col">
+              <article class="panel">
+                <h3>Recent Alerts</h3>
+                <ul id="recentAlertsList" class="list"></ul>
+              </article>
+              <article class="panel">
+                <h3>Sensor Status</h3>
+                <ul id="sensorStatusList" class="list"></ul>
+              </article>
+            </div>
+          </section>
+
+          <section id="page-machines" class="page">
+            <div class="toolbar">
+              <select id="machineShiftFilter"></select>
+              <button id="addMachineBtn" class="btn-primary">Add Machine</button>
+            </div>
+            <div id="machinesGrid" class="machines-grid"></div>
+          </section>
+
+          <section id="page-sensors" class="page">
+            <div id="sensorsGrid" class="machines-grid"></div>
+          </section>
+
+          <section id="page-readings" class="page">
+            <div class="filters-grid">
+              <select id="readingsMachineFilter"></select>
+              <select id="readingsShiftFilter"></select>
+              <input id="readingsStartDate" type="date" />
+              <input id="readingsEndDate" type="date" />
+              <select id="readingsStatusFilter">
+                <option value="all">All Status</option>
+                <option value="anomaly">Anomaly</option>
+                <option value="normal">Normal</option>
+              </select>
+              <button id="applyReadingsFilter" class="btn-primary">Apply</button>
+              <button id="exportReadingsCsv" class="btn-secondary">Export CSV</button>
+            </div>
+            <div class="panel-grid two-col">
+              <article class="panel"><canvas id="powerChart"></canvas></article>
+              <article class="panel"><canvas id="currentChart"></canvas></article>
+              <article class="panel"><canvas id="tempChart"></canvas></article>
+              <article class="panel"><canvas id="humidityChart"></canvas></article>
+            </div>
+            <div class="panel">
+              <table class="table" id="readingsTable">
+                <thead>
+                  <tr>
+                    <th>Machine</th><th>Type</th><th>Power</th><th>Current</th><th>Temp</th><th>Humidity</th>
+                    <th>Shift</th><th>Technician</th><th>Status</th><th>Time</th>
+                  </tr>
+                </thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="page-ai" class="page">
+            <div id="aiCards" class="machines-grid"></div>
+            <div class="panel">
+              <h3>Anomaly Timeline</h3>
+              <ul id="anomalyTimeline" class="list"></ul>
+            </div>
+          </section>
+
+          <section id="page-alerts" class="page">
+            <div class="filters-grid">
+              <select id="alertsLevelFilter"></select>
+              <select id="alertsStatusFilter"></select>
+              <select id="alertsMachineFilter"></select>
+              <select id="alertsShiftFilter"></select>
+            </div>
+            <div class="panel">
+              <table class="table" id="alertsTable">
+                <thead><tr><th>Machine</th><th>Message</th><th>Level</th><th>Status</th><th>Technician</th><th>Time</th><th>Action</th></tr></thead>
+                <tbody></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section id="page-reports" class="page">
+            <div class="toolbar">
+              <div class="tab-group">
+                <button class="report-tab active" data-range="daily">Daily</button>
+                <button class="report-tab" data-range="weekly">Weekly</button>
+                <button class="report-tab" data-range="monthly">Monthly</button>
+                <button class="report-tab" data-range="custom">Custom</button>
+              </div>
+              <button id="exportReportsCsv" class="btn-secondary">Export CSV</button>
+            </div>
+            <div id="reportsSummary" class="kpi-grid"></div>
+            <div class="panel">
+              <h3>Shift Comparison</h3>
+              <div id="shiftComparison"></div>
+            </div>
+          </section>
+        </main>
+      </div>
+    </div>
+
+    <div id="machineModal" class="modal hidden">
+      <div class="modal-content">
+        <h3 id="machineModalTitle">Add Machine</h3>
+        <form id="machineForm" class="form-grid">
+          <input type="hidden" id="machineId" />
+          <input id="machineName" placeholder="Name" required />
+          <input id="machineType" placeholder="Type" required />
+          <input id="machineLocation" placeholder="Location" required />
+          <select id="machineShift"></select>
+          <input id="machineTechnician" placeholder="Technician ID" required />
+          <input id="machineMaxPower" type="number" step="0.1" placeholder="Max Power" required />
+          <input id="machineMaxTemp" type="number" step="0.1" placeholder="Max Temp" required />
+          <div class="toolbar">
+            <button class="btn-primary" type="submit">Save</button>
+            <button class="btn-secondary" type="button" id="closeMachineModal">Cancel</button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <script type="module" src="./js/dashboard.js"></script>
+  </body>
+</html>
